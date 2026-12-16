@@ -56,3 +56,5 @@ See Cloudflare's [Git integration guide](https://developers.cloudflare.com/pages
 ## Structure
 
 `src/utils/canvas.ts` owns independent geometry and rendering. Hooks manage input ownership, composition, preferences and export feedback. Components render accessible controls. Product requirements, technical decisions and progress are in [docs/PRD.md](docs/PRD.md), [docs/TECHNICAL_DESIGN.md](docs/TECHNICAL_DESIGN.md) and [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+
+The Before picker accepts up to two images: the first fills Before, the second fills After (replacing existing images). A single selection changes only Before. Dropping two files onto Before follows the same order. More than two files are rejected with feedback; After accepts one file. Each image is decoded and validated independently.

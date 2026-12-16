@@ -25,20 +25,16 @@ test("upload, swap, settings, exact PNG export, themes and mobile layout", async
   ).toBeDisabled();
   const red = await image(page, "#ff0000"),
     blue = await image(page, "#0000ff", 100, 400);
-  await page
-    .getByLabel("Choose Before image")
-    .setInputFiles({
-      name: "before.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(red),
-    });
-  await page
-    .getByLabel("Choose After image")
-    .setInputFiles({
-      name: "after.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(blue),
-    });
+  await page.getByLabel("Choose Before image").setInputFiles({
+    name: "before.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(red),
+  });
+  await page.getByLabel("Choose After image").setInputFiles({
+    name: "after.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(blue),
+  });
   await expect(page.locator("canvas")).toBeVisible();
   await page.getByLabel("Show labels", { exact: true }).uncheck();
   await expect
@@ -130,13 +126,11 @@ test("drop, paste, replacement, removal and invalid input", async ({
   }, bytes);
   await expect(page.getByAltText("After: paste.png")).toBeVisible();
   await expect(page.locator("canvas")).toBeVisible();
-  await page
-    .getByLabel("Choose Before image")
-    .setInputFiles({
-      name: "bad.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("corrupt"),
-    });
+  await page.getByLabel("Choose Before image").setInputFiles({
+    name: "bad.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("corrupt"),
+  });
   await expect(page.getByRole("alert")).toContainText("not a valid");
   await page
     .getByRole("button", { name: "Remove Before", exact: true })
@@ -159,13 +153,11 @@ test("clipboard success, denied permission and reset", async ({
   await page.goto("/");
   const bytes = await image(page, "#112233");
   for (const slot of ["Before", "After"])
-    await page
-      .getByLabel(`Choose ${slot} image`)
-      .setInputFiles({
-        name: "image.png",
-        mimeType: "image/png",
-        buffer: Buffer.from(bytes),
-      });
+    await page.getByLabel(`Choose ${slot} image`).setInputFiles({
+      name: "image.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(bytes),
+    });
   await expect(
     page.getByRole("button", { name: "Copy Image", exact: true }),
   ).toBeEnabled();
@@ -192,4 +184,39 @@ test("clipboard success, denied permission and reset", async ({
   await expect(page.getByLabel("Before label", { exact: true })).toHaveValue(
     "Before",
   );
+});
+
+test("Before accepts two images in order and preserves After on a single selection", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const bytes = await image(page, "#ff0000");
+  const file = (name: string) => ({
+    name,
+    mimeType: "image/png",
+    buffer: Buffer.from(bytes),
+  });
+  const before = page.getByLabel("Choose Before image");
+  await expect(before).toHaveAttribute("multiple", "");
+  await expect(page.getByLabel("Choose After image")).not.toHaveAttribute(
+    "multiple",
+  );
+  await before.setInputFiles([file("first.png"), file("second.png")]);
+  await expect(page.getByAltText("Before: first.png")).toBeVisible();
+  await expect(page.getByAltText("After: second.png")).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+  await before.setInputFiles(file("replacement.png"));
+  await expect(page.getByAltText("Before: replacement.png")).toBeVisible();
+  await expect(page.getByAltText("After: second.png")).toBeVisible();
+  await before.setInputFiles([file("new-first.png"), file("new-second.png")]);
+  await expect(page.getByAltText("Before: new-first.png")).toBeVisible();
+  await expect(page.getByAltText("After: new-second.png")).toBeVisible();
+  await before.setInputFiles([
+    file("one.png"),
+    file("two.png"),
+    file("three.png"),
+  ]);
+  await expect(page.getByRole("alert")).toContainText("up to two images");
+  await expect(page.getByAltText("Before: new-first.png")).toBeVisible();
+  await expect(page.getByAltText("After: new-second.png")).toBeVisible();
 });

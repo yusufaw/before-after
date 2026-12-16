@@ -12,7 +12,7 @@ export const DEFAULTS: ComparisonSettings = {
   transparent: false,
   spacing: 200,
   padding: 24,
-  arrow: false,
+  arrow: true,
 };
 export const LIMITS = {
   fontSize: [10, 96],

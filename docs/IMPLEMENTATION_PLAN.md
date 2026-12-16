@@ -59,3 +59,16 @@ Mark a phase complete only after its implementation and relevant verification.
 - [x] Default label size is now 30px. Increased the gap below each label from 12px to 24px, keeping screenshots at native resolution.
 - [x] Updated geometry/default assertions and documentation. Lint, typecheck, 11 unit tests, production build and 5 browser tests pass; WebKit clipboard automation remains skipped.
 - Saved label font sizes remain respected; Reset to defaults applies 30px.
+
+## Two-image Before selection
+
+- [x] Before file picker accepts up to two files and assigns them in file-list order to Before and After. A single file leaves After unchanged. Two-file drops use the same routing.
+- [x] Existing per-slot decoding, validation, resource cleanup and stale-load protection remain active. Excess files are rejected with feedback.
+- [x] Updated input hint and documentation. Browser regression covers paired selection, replacement of both images, single-image behavior, After remaining single-select and rejecting excess files in Chromium and WebKit.
+- [x] Lint, typecheck, 11 unit tests, build and 7 browser tests pass; one WebKit clipboard automation test remains skipped.
+
+## Arrow enabled by default
+
+- [x] Enabled the arrow in default settings and updated the default assertion and product documentation.
+- [x] Lint, typecheck, all 11 unit tests and production build pass.
+- Saved arrow preferences remain respected; Reset to defaults enables the arrow.

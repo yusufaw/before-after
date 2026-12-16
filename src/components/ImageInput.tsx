@@ -7,7 +7,7 @@ interface Props {
   selected: boolean;
   busy: boolean;
   onSelect: () => void;
-  onLoad: (file: File) => void;
+  onLoad: (files: File[]) => void;
   onRemove: () => void;
 }
 export function ImageInput({
@@ -41,8 +41,8 @@ export function ImageInput({
         e.preventDefault();
         setDragging(false);
         onSelect();
-        const file = e.dataTransfer.files[0];
-        if (file) onLoad(file);
+        const files = Array.from(e.dataTransfer.files);
+        if (files.length) onLoad(files);
       }}
     >
       <div className="input-heading">
@@ -62,11 +62,12 @@ export function ImageInput({
         ref={input}
         type="file"
         accept="image/png,image/jpeg,image/webp"
+        multiple={slot === "before"}
         aria-label={`Choose ${label} image`}
         className="sr-only"
         onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onLoad(file);
+          const files = Array.from(e.target.files ?? []);
+          if (files.length) onLoad(files);
           e.target.value = "";
         }}
       />
@@ -87,7 +88,9 @@ export function ImageInput({
               Click to upload <span>or drag and drop</span>
             </strong>
             <span className="file-types">
-              PNG, JPG, or WebP · Original quality
+              {slot === "before"
+                ? "Choose up to 2 images · First Before, second After"
+                : "PNG, JPG, or WebP · Original quality"}
             </span>
           </>
         )}

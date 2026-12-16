@@ -35,6 +35,19 @@ export function useImageInput() {
         setBusy((b) => ({ ...b, [slot]: false }));
     }
   }, []);
+  const loadFiles = (slot: Slot, files: File[]) => {
+    const limit = slot === "before" ? 2 : 1;
+    if (files.length > limit) {
+      setError(
+        slot === "before"
+          ? "Choose up to two images: first Before, second After."
+          : "Choose one image for After.",
+      );
+      return;
+    }
+    if (files[0]) void load(slot, files[0]);
+    if (slot === "before" && files[1]) void load("after", files[1]);
+  };
   const remove = (slot: Slot) => {
     ++generations.current[slot];
     releaseImage(owned.current[slot]);
@@ -86,5 +99,14 @@ export function useImageInput() {
     },
     [],
   );
-  return { images, busy, selected, setSelected, load, remove, swap, error };
+  return {
+    images,
+    busy,
+    selected,
+    setSelected,
+    loadFiles,
+    remove,
+    swap,
+    error,
+  };
 }

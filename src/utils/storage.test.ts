@@ -8,7 +8,7 @@ it("provides required defaults", () => {
     padding: 24,
     fontSize: 30,
     background: "#d0d2d0",
-    arrow: false,
+    arrow: true,
     beforeLabel: "Before",
     afterLabel: "After",
     showLabels: true,

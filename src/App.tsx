@@ -48,7 +48,7 @@ export default function App() {
               busy={input.busy[slot]}
               selected={input.selected === slot}
               onSelect={() => input.setSelected(slot)}
-              onLoad={(file) => void input.load(slot, file)}
+              onLoad={(files) => input.loadFiles(slot, files)}
               onRemove={() => input.remove(slot)}
             />
           ))}
