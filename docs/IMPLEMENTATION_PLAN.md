@@ -72,3 +72,18 @@ Mark a phase complete only after its implementation and relevant verification.
 - [x] Enabled the arrow in default settings and updated the default assertion and product documentation.
 - [x] Lint, typecheck, all 11 unit tests and production build pass.
 - Saved arrow preferences remain respected; Reset to defaults enables the arrow.
+
+## Expanded live preview and zoom
+
+- [x] Added Expand to open a full-window native modal viewer with Fit, 100% actual size, zoom in/out (up to 400%) and a zoom percentage indicator.
+- [x] Zoom changes display dimensions only and reuses the existing canvas; composition dimensions, pixel data and PNG export remain unchanged. Fit responds to viewport resizing.
+- [x] Added scrollable detail viewing, explicit arrow-key scrolling across browsers, Escape/close controls, modal focus containment, focus return and background scroll locking. Viewer supports website themes and mobile layouts; zoom is not persisted.
+- [x] Lint, strict typecheck, all 11 unit tests and production build pass. Chromium/WebKit browser suite passes sequentially (9 passed, existing WebKit clipboard permission test skipped), covering inputs, composition, export, zoom, scrolling, closing, focus return, mobile fitting and themes. Parallel browser runs encountered environment timeouts; final verification used one worker with a 60-second test timeout.
+- [x] Mobile expanded-preview screenshot reviewed. Physical devices, touch gestures and Firefox remain unverified; the viewer uses zoom buttons and native scrolling.
+
+## Preview pinch gestures
+
+- [x] Added two-finger pinch zoom in the expanded viewer, anchored to the point between the fingers, with zoom limits and gesture cancellation/cleanup. Single-finger native scrolling remains available; only the viewer intercepts pinch gestures.
+- [x] Added trackpad pinch handling for browsers that deliver Ctrl+wheel events. Updated the viewer hint. Gestures affect display size only.
+- [x] Lint, typecheck, 11 unit tests and production build pass. Sequential Chromium/WebKit browser checks: 11 passed, existing WebKit clipboard test skipped. New coverage verifies anchored zoom, upper/lower limits, cancellation, single-touch event handling, Fit reset and zoom-wheel events.
+- Chromium additionally verifies browser-dispatched multi-touch input and confirms the page itself does not zoom. WebKit gesture checks use synthetic touch events. Physical touchscreens, native Safari trackpad gesture events and Firefox have not been exercised; native scrolling after touch gestures still needs physical-device validation.

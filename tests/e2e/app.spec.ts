@@ -220,3 +220,209 @@ test("Before accepts two images in order and preserves After on a single selecti
   await expect(page.getByAltText("Before: new-first.png")).toBeVisible();
   await expect(page.getByAltText("After: new-second.png")).toBeVisible();
 });
+
+test("expanded preview fits, zooms and scrolls without changing exported pixels", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const expand = page.getByRole("button", { name: "Expand", exact: true });
+  await expect(expand).toBeDisabled();
+  const bytes = await image(page, "#ff0000", 1400, 1000);
+  await page.getByLabel("Choose Before image").setInputFiles(
+    ["before.png", "after.png"].map((name) => ({
+      name,
+      mimeType: "image/png",
+      buffer: Buffer.from(bytes),
+    })),
+  );
+  await expect(expand).toBeEnabled();
+  const original = await page.locator("canvas").evaluate((node) => {
+    const c = node as HTMLCanvasElement;
+    return {
+      width: c.width,
+      height: c.height,
+      pixel: Array.from(c.getContext("2d")!.getImageData(30, 150, 1, 1).data),
+    };
+  });
+  await expand.click();
+  const dialog = page.getByRole("dialog", { name: "Live preview" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("canvas")).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: "Fit", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const fits = () =>
+    page
+      .getByRole("region", { name: "Scrollable comparison preview" })
+      .evaluate(
+        (node) =>
+          node.scrollWidth <= node.clientWidth &&
+          node.scrollHeight <= node.clientHeight,
+      );
+  await expect.poll(fits).toBe(true);
+  await page.getByRole("button", { name: "Actual size (100%)" }).click();
+  await expect(page.getByLabel("Zoom level")).toHaveText("100%");
+  expect(
+    await dialog
+      .locator("canvas")
+      .evaluate((c) => c.getBoundingClientRect().width),
+  ).toBe(original.width);
+  await expect.poll(fits).toBe(false);
+  await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await expect(page.getByLabel("Zoom level")).toHaveText("125%");
+  await page.getByRole("button", { name: "Zoom out", exact: true }).click();
+  await expect(page.getByLabel("Zoom level")).toHaveText("100%");
+  const region = page.getByRole("region", {
+    name: "Scrollable comparison preview",
+  });
+  await region.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect
+    .poll(() => region.evaluate((node) => node.scrollLeft))
+    .toBeGreaterThan(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(expand).toBeFocused();
+  await expect(page.locator(".canvas-host canvas")).toBeVisible();
+  expect(
+    await page.locator("canvas").evaluate((node) => {
+      const c = node as HTMLCanvasElement;
+      return {
+        width: c.width,
+        height: c.height,
+        pixel: Array.from(c.getContext("2d")!.getImageData(30, 150, 1, 1).data),
+      };
+    }),
+  ).toEqual(original);
+  await page.getByRole("button", { name: "Dark theme", exact: true }).click();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expand.click();
+  await expect(dialog).toBeVisible();
+  await expect.poll(fits).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    375,
+  );
+  await page.screenshot({
+    path: `test-results/expanded-mobile-${test.info().project.name}.png`,
+  });
+  await page.getByRole("button", { name: "Close expanded preview" }).click();
+  await expect(dialog).not.toBeVisible();
+  await expect(page.locator(".canvas-host canvas")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PNG" }).click();
+  expect((await download).suggestedFilename()).toMatch(/\.png$/);
+});
+
+test("preview pinch gestures preserve their anchor, clamp zoom and cancel cleanly", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const bytes = await image(page, "#123456", 1400, 1000);
+  await page
+    .getByLabel("Choose Before image")
+    .setInputFiles(
+      ["before.png", "after.png"].map((name) => ({
+        name,
+        mimeType: "image/png",
+        buffer: Buffer.from(bytes),
+      })),
+    );
+  await page.getByRole("button", { name: "Expand", exact: true }).click();
+  await page.getByRole("button", { name: "Actual size (100%)" }).click();
+  const region = page.getByRole("region", {
+    name: "Scrollable comparison preview",
+  });
+  const box = (await region.boundingBox())!;
+  const x = 180,
+    y = box.y + 200;
+  const anchor = () =>
+    page.locator("canvas").evaluate(
+      (node, { x, y }) => {
+        const rect = node.getBoundingClientRect();
+        return {
+          x: (x - rect.left) / rect.width,
+          y: (y - rect.top) / rect.height,
+        };
+      },
+      { x, y },
+    );
+  const originalAnchor = await anchor();
+  const touch = async (type: string, span: number, count = 2) =>
+    region.evaluate(
+      (node, { type, span, count, x, y }) => {
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        Object.defineProperty(event, "touches", {
+          value: Array.from({ length: count }, (_, index) => ({
+            identifier: index,
+            clientX: x + (index ? span / 2 : -span / 2),
+            clientY: y,
+          })),
+        });
+        node.dispatchEvent(event);
+        return event.defaultPrevented;
+      },
+      { type, span, count, x, y },
+    );
+  expect(await touch("touchstart", 80)).toBe(true);
+  expect(await touch("touchmove", 160)).toBe(true);
+  await expect(page.getByLabel("Zoom level")).toHaveText("200%");
+  const after = await anchor();
+  expect(after.x).toBeCloseTo(originalAnchor.x, 3);
+  expect(after.y).toBeCloseTo(originalAnchor.y, 3);
+  await touch("touchmove", 800);
+  await expect(page.getByLabel("Zoom level")).toHaveText("400%");
+  await touch("touchmove", 1);
+  await expect(page.getByLabel("Zoom level")).toHaveText("10%");
+  await touch("touchcancel", 0, 0);
+  expect(await touch("touchmove", 160)).toBe(false);
+  await expect(page.getByLabel("Zoom level")).toHaveText("10%");
+  expect(await touch("touchstart", 80, 1)).toBe(false);
+  expect(await touch("touchmove", 160, 1)).toBe(false);
+  await page.getByRole("button", { name: "Actual size (100%)" }).click();
+  if (browserName === "chromium") {
+    const session = await context.newCDPSession(page);
+    const points = (span: number) =>
+      [0, 1].map((id) => ({ id, x: x + (id ? span / 2 : -span / 2), y }));
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: points(80),
+    });
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: points(120),
+    });
+    await expect(page.getByLabel("Zoom level")).toHaveText("150%");
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await session.detach();
+    expect(await page.evaluate(() => window.visualViewport!.scale)).toBe(1);
+  }
+  await page.getByRole("button", { name: "Actual size (100%)" }).click();
+  await region.evaluate(
+    (node, { x, y }) => {
+      node.dispatchEvent(
+        new WheelEvent("wheel", {
+          ctrlKey: true,
+          deltaY: -Math.log(2) * 100,
+          clientX: x,
+          clientY: y,
+          cancelable: true,
+          bubbles: true,
+        }),
+      );
+    },
+    { x, y },
+  );
+  await expect(page.getByLabel("Zoom level")).toHaveText("200%");
+  await page.getByRole("button", { name: "Fit", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Fit", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Close expanded preview" }).click();
+  await expect(page.locator(".canvas-host canvas")).toBeVisible();
+});

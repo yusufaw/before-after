@@ -899,3 +899,118 @@ footer a {
     transition: none !important;
   }
 }
+
+.preview-heading-actions,
+.preview-zoom-controls,
+.expanded-preview-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.preview-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+}
+.preview-control[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.preview-dialog {
+  position: fixed;
+  inset: 0;
+  width: calc(100% - 32px);
+  max-width: none;
+  height: calc(100dvh - 32px);
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+}
+.preview-dialog::backdrop {
+  background: #0009;
+}
+.expanded-preview-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.expanded-preview-heading {
+  justify-content: space-between;
+  padding: 12px 16px 0;
+}
+.expanded-preview-heading h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.preview-zoom-controls {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.preview-zoom-controls output {
+  min-width: 48px;
+  text-align: center;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.expanded-preview-stage {
+  touch-action: pan-x pan-y;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.expanded-preview-stage:focus-visible {
+  outline: 3px solid #54a884;
+  outline-offset: -3px;
+}
+.expanded-preview-surface {
+  display: flex;
+  min-width: 100%;
+  width: max-content;
+  min-height: 100%;
+  padding: 24px;
+}
+.expanded-canvas-host {
+  flex: none;
+  margin: auto;
+}
+.expanded-canvas-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  box-shadow: 0 4px 16px #00000013;
+}
+.expanded-preview-hint {
+  margin: 0;
+  padding: 10px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 480px) {
+  .preview-dialog {
+    width: 100%;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .preview-heading-actions {
+    gap: 8px;
+  }
+}
