@@ -82,11 +82,6 @@ export default function App() {
           </span>
         </div>
         <div className="workspace">
-          <ComparisonSettings
-            settings={settings}
-            onChange={setSettings}
-            onReset={reset}
-          />
           <div className="preview-column">
             <ComparisonPreview
               canvas={canvas}
@@ -99,6 +94,11 @@ export default function App() {
               Processed on your device. Yours to share.
             </div>
           </div>
+          <ComparisonSettings
+            settings={settings}
+            onChange={setSettings}
+            onReset={reset}
+          />
         </div>
       </main>
       <Footer />

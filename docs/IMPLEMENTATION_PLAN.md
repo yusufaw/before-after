@@ -87,3 +87,10 @@ Mark a phase complete only after its implementation and relevant verification.
 - [x] Added trackpad pinch handling for browsers that deliver Ctrl+wheel events. Updated the viewer hint. Gestures affect display size only.
 - [x] Lint, typecheck, 11 unit tests and production build pass. Sequential Chromium/WebKit browser checks: 11 passed, existing WebKit clipboard test skipped. New coverage verifies anchored zoom, upper/lower limits, cancellation, single-touch event handling, Fit reset and zoom-wheel events.
 - Chromium additionally verifies browser-dispatched multi-touch input and confirms the page itself does not zoom. WebKit gesture checks use synthetic touch events. Physical touchscreens, native Safari trackpad gesture events and Firefox have not been exercised; native scrolling after touch gestures still needs physical-device validation.
+
+## Full-width preview workspace
+
+- [x] Moved Customize below the preview/export area and changed the workspace to a single column, giving Live preview the full content width. Removed the preview's sidebar sticky positioning.
+- [x] Organized Customize into Layout, Labels and Canvas columns on desktop, stacking the groups at 800px and below with section dividers.
+- [x] Lint, typecheck, all 11 unit tests and production build pass. Chromium/WebKit browser checks: 11 passed, existing WebKit clipboard test skipped. Layout assertions confirm the preview is full width and Customize appears below it; existing input, composition, export, theme, mobile, expanded viewer and gesture checks pass.
+- [x] Desktop light-theme and mobile dark-theme screenshots reviewed. Physical-device and Firefox limitations remain unchanged.

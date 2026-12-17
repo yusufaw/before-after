@@ -36,6 +36,17 @@ test("upload, swap, settings, exact PNG export, themes and mobile layout", async
     buffer: Buffer.from(blue),
   });
   await expect(page.locator("canvas")).toBeVisible();
+  const previewBox = (await page.locator(".preview-panel").boundingBox())!;
+  const settingsBox = (await page
+    .getByRole("region", { name: "Customize", exact: true })
+    .boundingBox())!;
+  expect(settingsBox.y).toBeGreaterThan(previewBox.y + previewBox.height);
+  expect(settingsBox.width).toBeCloseTo(previewBox.width, 0);
+  expect(previewBox.width).toBeGreaterThan(1000);
+  await page.screenshot({
+    path: `test-results/workspace-desktop-${test.info().project.name}.png`,
+    fullPage: true,
+  });
   await page.getByLabel("Show labels", { exact: true }).uncheck();
   await expect
     .poll(() =>
@@ -321,15 +332,13 @@ test("preview pinch gestures preserve their anchor, clamp zoom and cancel cleanl
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   const bytes = await image(page, "#123456", 1400, 1000);
-  await page
-    .getByLabel("Choose Before image")
-    .setInputFiles(
-      ["before.png", "after.png"].map((name) => ({
-        name,
-        mimeType: "image/png",
-        buffer: Buffer.from(bytes),
-      })),
-    );
+  await page.getByLabel("Choose Before image").setInputFiles(
+    ["before.png", "after.png"].map((name) => ({
+      name,
+      mimeType: "image/png",
+      buffer: Buffer.from(bytes),
+    })),
+  );
   await page.getByRole("button", { name: "Expand", exact: true }).click();
   await page.getByRole("button", { name: "Actual size (100%)" }).click();
   const region = page.getByRole("region", {
